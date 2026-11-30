@@ -2,10 +2,10 @@ name: Android App Release Build
 
 on:
   push:
-    tags:
-      - 'v*'
     branches:
       - main
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -26,8 +26,14 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Accept Android SDK Licenses
+        run: |
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Install official Gradle Wrapper
         run: |
@@ -36,12 +42,23 @@ jobs:
 
       - name: Build Android APK
         run: |
-          ./gradlew assembleDebug --info > build.log 2>&1 || (tail -n 100 build.log && exit 1)
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Determine Release Tag
+        id: meta
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v1.0.0" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Prepare APK for Release
         run: |
           mkdir -p release-apk
-          cp app/build/outputs/apk/debug/*.apk release-apk/vynza-music-app-v1.0.0.apk
+          APK_PATH=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          cp "$APK_PATH" "release-apk/vynza-music-app-${{ steps.meta.outputs.tag }}.apk"
+          cp "$APK_PATH" "release-apk/vynza-music-app.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -52,17 +69,16 @@ jobs:
       - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
+          tag_name: ${{ steps.meta.outputs.tag }}
           files: release-apk/*.apk
           generate_release_notes: true
-          name: "VYNZA Android App v1.0.0"
+          make_latest: true
+          name: "VYNZA Android App ${{ steps.meta.outputs.tag }}"
           body: |
-            ### 🎧 VYNZA Android App v1.0.0 Official APK
-            
-            Welcome to the official release of VYNZA Android Music Streaming App!
-            
-            - **Download File**: `vynza-music-app-v1.0.0.apk`
+            ### 🎧 VYNZA Android App ${{ steps.meta.outputs.tag }} Official APK
+
+            Download dan install APK langsung di perangkat Android Anda:
+            - **Latest Direct Download**: `vynza-music-app.apk`
+            - **Versioned APK**: `vynza-music-app-${{ steps.meta.outputs.tag }}.apk`
             - High-fidelity streaming powered by ExoPlayer
             - Integration with VYNZA Backend API
-            
-            Download the APK below and install it directly on your Android device.

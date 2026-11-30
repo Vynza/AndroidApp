@@ -46,9 +46,10 @@ AndroidApp/
 
 Download the latest version of VYNZA Android App directly from GitHub Releases:
 
-[![Download APK](https://img.shields.io/badge/Download-APK%20v1.0.0-purple?style=for-the-badge&logo=android)](https://github.com/Vynza/AndroidApp/releases/download/v1.0.0/vynza-music-app-v1.0.0.apk)
+[![Download APK](https://img.shields.io/badge/Download-APK%20Latest-black?style=for-the-badge&logo=android)](https://github.com/Vynza/AndroidApp/releases/latest/download/vynza-music-app.apk)
 
-- **Release Page**: [GitHub Releases v1.0.0](https://github.com/Vynza/AndroidApp/releases/tag/v1.0.0)
+- **Direct APK Download (Latest)**: https://github.com/Vynza/AndroidApp/releases/latest/download/vynza-music-app.apk
+- **Release Page**: [GitHub Releases](https://github.com/Vynza/AndroidApp/releases)
 
 ## ⚙️ Getting Started
 
