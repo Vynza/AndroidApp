@@ -2,18 +2,27 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application
-        android:allowBackup="true"
-        android:icon="@android:drawable/ic_media_play"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_vynza"
         android:label="VYNZA"
-        android:roundIcon="@android:drawable/ic_media_play"
+        android:roundIcon="@drawable/ic_vynza"
         android:supportsRtl="true"
         android:theme="@style/Theme.VYNZA"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="false">
+        <service
+            android:name=".playback.PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"

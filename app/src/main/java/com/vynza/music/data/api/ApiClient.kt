@@ -1,35 +1,35 @@
 package com.vynza.music.data.api
 
+import com.vynza.music.BuildConfig
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object ApiClient {
-    // 10.0.2.2 points to localhost from Android Emulator, fallback to actual IP/host
-    private const val BASE_URL = "http://10.0.2.2:8085/api/v1/"
-
-    private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
-    }
-
-    private val okHttpClient = OkHttpClient.Builder()
-        .addInterceptor(loggingInterceptor)
+    val http = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(25, TimeUnit.SECONDS)
         .build()
 
-    val apiService: VynzaApiService by lazy {
-        Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .client(okHttpClient)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(VynzaApiService::class.java)
+    private val baseUrl by lazy {
+        check(BuildConfig.API_URL.isNotBlank()) { "API URL is missing from this build." }
+        BuildConfig.API_URL.toHttpUrl()
     }
 
-    fun getStreamUrl(songId: Long): String {
-        return "${BASE_URL}songs/$songId/stream"
+    val apiService: VynzaApiService by lazy {
+        Retrofit.Builder().baseUrl(baseUrl).client(http)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build().create(VynzaApiService::class.java)
+    }
+
+    fun streamUrl(songId: Long) = baseUrl.resolve("songs/$songId/stream").toString()
+
+    fun artwork(url: String?): String? {
+        if (url.isNullOrBlank()) return null
+        if (url.startsWith("https://")) return url
+        if (url.startsWith("/") && !url.startsWith("//")) return baseUrl.resolve(url)?.toString()
+        return null
     }
 }
